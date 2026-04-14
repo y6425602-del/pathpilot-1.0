@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>PathPilot - Persona Engine</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "surface-container-low": "#eef1f3",
+              "secondary": "#7f448c",
+              "surface": "#f5f7f9",
+              "primary": "#4647d3",
+              "primary-fixed-dim": "#8387ff",
+              "on-surface-variant": "#595c5e",
+              "surface-container-lowest": "#ffffff",
+              "surface-container": "#e5e9eb",
+              "on-primary-fixed": "#000000",
+              "outline-variant": "#abadaf",
+              "inverse-on-surface": "#9a9d9f",
+              "error": "#b41340",
+              "secondary-fixed": "#f7bfff",
+              "on-secondary-fixed-variant": "#733981",
+              "on-background": "#2c2f31",
+              "tertiary-fixed-dim": "#edac67",
+              "on-tertiary-container": "#5f3700",
+              "on-secondary-fixed": "#531a62",
+              "error-container": "#f74b6d",
+              "secondary-fixed-dim": "#f0abfc",
+              "on-secondary-container": "#682f77",
+              "on-error-container": "#510017",
+              "on-secondary": "#ffeefd",
+              "on-tertiary": "#fff0e5",
+              "on-error": "#ffefef",
+              "on-primary-container": "#0a0081",
+              "background": "#f5f7f9",
+              "surface-container-highest": "#d9dde0",
+              "secondary-container": "#f7bfff",
+              "primary-container": "#9396ff",
+              "outline": "#747779",
+              "tertiary-fixed": "#fcb973",
+              "tertiary": "#825013",
+              "primary-dim": "#3939c7",
+              "on-tertiary-fixed": "#432500",
+              "secondary-dim": "#723880",
+              "surface-dim": "#d0d5d8",
+              "inverse-surface": "#0b0f10",
+              "tertiary-container": "#fcb973",
+              "surface-bright": "#f5f7f9",
+              "tertiary-dim": "#744506",
+              "surface-tint": "#4647d3",
+              "on-tertiary-fixed-variant": "#6c3e00",
+              "on-primary": "#f4f1ff",
+              "inverse-primary": "#8083ff",
+              "on-surface": "#2c2f31",
+              "primary-fixed": "#9396ff",
+              "error-dim": "#a70138",
+              "on-primary-fixed-variant": "#0e009d",
+              "surface-variant": "#d9dde0",
+              "surface-container-high": "#dfe3e6"
+            },
+            fontFamily: {
+              "headline": ["Plus Jakarta Sans"],
+              "body": ["Plus Jakarta Sans"],
+              "label": ["Plus Jakarta Sans"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at top left, #f4f1ff 0%, #f5f7f9 40%, #fff0e5 100%);
+            min-height: 100vh;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        .mesh-blob {
+            position: fixed;
+            z-index: -1;
+            filter: blur(80px);
+            opacity: 0.4;
+            border-radius: 100%;
+        }
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      }
+      /* 动画基础样式 */
+      .view-section { display: none; animation: fadeIn 0.4s ease forwards; }
+      .view-section.active { display: block; }
+      .tab-content { display: none; animation: fadeIn 0.3s ease forwards; }
+      .tab-content.active { display: block; }
+      @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      .primary-gradient {
+        background: linear-gradient(135deg, #4647d3 0%, #8387ff 100%);
+      }
+      .text-gradient {
+        background: linear-gradient(135deg, #2c2f31 0%, #4647d3 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      .active-glow {
+        box-shadow: 0 20px 50px rgba(70, 71, 211, 0.12);
+      }
+      ::-webkit-scrollbar { width: 6px; }
+      ::-webkit-scrollbar-track { background: #f5f7f9; }
+      ::-webkit-scrollbar-thumb { background: #d9dde0; border-radius: 10px; }
+    </style>
+</head>
+<body class="text-on-surface selection:bg-primary/20 overflow-x-hidden">
+<!-- Background Blobs -->
+<div class="mesh-blob bg-secondary-container w-[500px] h-[500px] -top-48 -left-48"></div>
+<div class="mesh-blob bg-tertiary-container w-[400px] h-[400px] bottom-0 right-0 opacity-20"></div>
+
+<!-- Top Navigation -->
+<nav class="fixed top-6 left-1/2 -translate-x-1/2 w-[90%] max-w-5xl rounded-full px-8 py-4 bg-white/70 backdrop-blur-xl z-50 flex justify-between items-center border border-white/20 shadow-[0_20px_50px_rgba(70,71,211,0.1)]">
+<div class="flex items-center gap-2">
+<svg class="w-7 h-7" fill="none" height="24" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+<path d="M4 20C4 20 7 17 8 13C9 9 12 7 15 7C18 7 20 9 20 12C20 15 18 17 15 17C13 17 11.5 16 11.5 16" stroke="#4647d3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+<circle cx="4" cy="20" fill="#4647d3" r="2"></circle>
+<circle cx="15" cy="7" fill="#4647d3" r="2"></circle>
+</svg>
+<span class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-indigo-400">PathPilot</span>
+</div>
+<div class="hidden md:flex items-center gap-8">
+  <a class="nav-link text-slate-500 hover:text-indigo-500 font-semibold transition-all" href="index.html">Home</a>
+  <a class="nav-link text-indigo-600 font-bold text-slate-500 hover:text-indigo-500 font-semibold transition-all" href="workspace.html">Workspace</a>
+  <a class="nav-link text-slate-500 hover:text-indigo-500 font-semibold transition-all" href="persona.html">Persona</a>
+  <a class="nav-link text-slate-500 hover:text-indigo-500 font-semibold transition-all" href="marketing.html">Marketing</a>
+</div>
+<div class="flex items-center gap-5">
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary transition-all text-lg">notifications</span>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary transition-all text-lg">account_circle</span>
+</div>
+</nav>
+
+<div class="pt-32">
+<main class="min-h-screen p-8 md:p-12 lg:p-16 max-w-7xl mx-auto">
+<section class="max-w-5xl mx-auto text-center mb-20">
+<h1 class="text-5xl md:text-7xl font-headline font-extrabold tracking-tighter text-on-surface mb-6">
+                    Persona Engine
+                </h1>
+<p class="text-xl text-on-surface-variant max-w-2xl mx-auto font-body leading-relaxed">
+                    Your product doesn't have just one user, choose your generation method first to map the journey accurately.
+                </p>
+</section>
+
+<!-- Core Capabilities -->
+<section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-24">
+<div class="glass-panel p-8 rounded-[2rem] border border-white/60 shadow-sm hover:shadow-md transition-all duration-300 group">
+<div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-6">
+<span class="material-symbols-outlined text-primary text-2xl">neurology</span>
+</div>
+<h3 class="text-lg font-bold text-on-surface mb-3">Cognitive Logic</h3>
+<p class="text-sm text-on-surface-variant leading-relaxed font-medium">AI models built on behavioral psychology frameworks.</p>
+</div>
+<div class="glass-panel p-8 rounded-[2rem] border border-white/60 shadow-sm hover:shadow-md transition-all duration-300 group">
+<div class="w-12 h-12 rounded-xl bg-secondary-container/30 flex items-center justify-center mb-6">
+<span class="material-symbols-outlined text-secondary text-2xl">group_work</span>
+</div>
+<h3 class="text-lg font-bold text-on-surface mb-3">Diverse Segments</h3>
+<p class="text-sm text-on-surface-variant leading-relaxed font-medium">Generate up to 12 distinct user archetypes instantly.</p>
+</div>
+<div class="glass-panel p-8 rounded-[2rem] border border-white/60 shadow-sm hover:shadow-md transition-all duration-300 group">
+<div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-6">
+<span class="material-symbols-outlined text-primary text-2xl">database</span>
+</div>
+<h3 class="text-lg font-bold text-on-surface mb-3">Data Integrity</h3>
+<p class="text-sm text-on-surface-variant leading-relaxed font-medium">Validation against real-world market research datasets.</p>
+</div>
+<div class="glass-panel p-8 rounded-[2rem] border border-white/60 shadow-sm hover:shadow-md transition-all duration-300 group">
+<div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-6">
+<span class="material-symbols-outlined text-primary text-2xl">update</span>
+</div>
+<h3 class="text-lg font-bold text-on-surface mb-3">Dynamic Evolution</h3>
+<p class="text-sm text-on-surface-variant leading-relaxed font-medium">Personas update as your product landscape shifts.</p>
+</div>
+</section>
+
+<div id="entry-section" class="view-section active">
+<!-- Path Selection -->
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-6xl mx-auto mb-24">
+<!-- Left Card: AI Persona Generation -->
+<div class="flex flex-col p-10 rounded-[2.5rem] glass-panel border border-white/60 shadow-[0_20px_50px_rgba(70,71,211,0.05)] relative overflow-hidden group">
+<div class="absolute -top-12 -right-12 w-32 h-32 bg-primary/5 blur-3xl rounded-full"></div>
+<h2 class="text-3xl font-extrabold text-on-surface mb-2">AI Persona Generation</h2>
+<p class="text-primary font-bold text-sm tracking-wide mb-8">Synthetic modeling from scratch</p>
+<div class="flex-1 space-y-8">
+<div class="p-6 rounded-2xl bg-white/50 border-l-4 border-primary/40 italic relative">
+<span class="material-symbols-outlined absolute right-4 top-4 opacity-10 text-4xl">format_quote</span>
+<p class="text-on-surface-variant text-sm leading-relaxed font-body">
+                                "AI-driven modeling allows for the exploration of edge-case personas that standard research might overlook, utilizing semantic reasoning to bridge data gaps."
+                            </p>
+</div>
+<p class="text-on-surface-variant text-sm leading-relaxed">
+                            Our engine extrapolates market needs and pain points using advanced behavioral modeling and competitive analysis frameworks.
+                        </p>
+</div>
+<div class="mt-12">
+<button class="w-full py-4 rounded-full border-2 border-primary text-primary font-bold tracking-widest hover:bg-primary/5 transition-all uppercase text-sm">
+                            SELECT AI PATH
+                        </button>
+</div>
+</div>
+<!-- Right Card: Based on Real Voices -->
+<div class="flex flex-col p-10 rounded-[2.5rem] glass-panel border border-white/60 shadow-[0_20px_50px_rgba(127,68,140,0.05)] relative overflow-hidden group">
+<div class="absolute -top-12 -right-12 w-32 h-32 bg-secondary/5 blur-3xl rounded-full"></div>
+<h2 class="text-3xl font-extrabold text-on-surface mb-2">Based on Real Voices</h2>
+<p class="text-secondary font-bold text-sm tracking-wide mb-8">Grounded in actual user data</p>
+<div class="flex-1 space-y-3">
+<button class="w-full flex items-center justify-between p-4 rounded-2xl bg-white/50 border border-white hover:border-secondary/40 hover:bg-white transition-all group/item shadow-sm">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-secondary/70 group-hover/item:text-secondary">edit_note</span>
+<span class="text-sm font-semibold">Paste Text Data</span>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-sm group-hover/item:translate-x-1 transition-transform">arrow_forward</span>
+</button>
+<button class="w-full flex items-center justify-between p-4 rounded-2xl bg-white/50 border border-white hover:border-secondary/40 hover:bg-white transition-all group/item shadow-sm">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-secondary/70 group-hover/item:text-secondary">upload_file</span>
+<span class="text-sm font-semibold">Upload JSON/CSV Files</span>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-sm group-hover/item:translate-x-1 transition-transform">arrow_forward</span>
+</button>
+<button class="w-full flex items-center justify-between p-4 rounded-2xl bg-white/50 border border-white hover:border-secondary/40 hover:bg-white transition-all group/item shadow-sm">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-secondary/70 group-hover/item:text-secondary">hub</span>
+<span class="text-sm font-semibold">Connect Social Platforms</span>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-sm group-hover/item:translate-x-1 transition-transform">arrow_forward</span>
+</button>
+<p class="text-on-surface-variant text-[11px] pt-4 leading-relaxed italic">
+                            Ground truth analysis requires authorization for platform integration.
+                        </p>
+</div>
+<div class="mt-12">
+<div class="relative">
+  <button class="w-full py-4 rounded-full border-2 border-secondary text-secondary font-bold tracking-widest hover:bg-secondary/5 transition-all uppercase text-sm opacity-70">
+    SELECT REAL VOICE PATH
+  </button>
+  <p class="absolute -bottom-5 left-0 right-0 text-center text-[10px] text-secondary/70 font-semibold uppercase tracking-wider">
+    Coming Soon
+  </p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Start Generation CTA -->
+<div class="flex flex-col items-center gap-6 pb-24">
+<button id="start-btn" class="group relative px-16 py-6 bg-gradient-to-br from-primary to-primary-container text-white font-extrabold text-xl rounded-full transition-all duration-300 hover:scale-[1.02] shadow-[0_20px_40px_rgba(70,71,211,0.25)] hover:shadow-[0_25px_50px_rgba(70,71,211,0.35)] flex items-center gap-4">
+        START GENERATION
+        <span class="material-symbols-outlined transition-transform group-hover:translate-x-2">auto_awesome</span>
+</button>
+<p class="text-[10px] tracking-[0.4em] uppercase text-on-surface-variant/60 font-bold">
+        READY • PERSONA ENGINE
+    </p>
+</div>
+</div>
+
+<div id="workspace-section" class="view-section">
+<div id="tab-navigation" class="w-full mb-8">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<button class="tab-btn active bg-surface-container rounded-2xl px-5 py-3 font-headline font-bold text-primary glow-card-primary transition-all duration-300" data-tab="tab1">Market Structure</button>
+<button class="tab-btn bg-surface-container rounded-2xl px-5 py-3 font-headline font-bold text-on-surface-variant hover:text-primary glow-card-primary transition-all duration-300" data-tab="tab2">Persona Explorer</button>
+<button class="tab-btn bg-surface-container rounded-2xl px-5 py-3 font-headline font-bold text-on-surface-variant hover:text-primary glow-card-primary transition-all duration-300" data-tab="tab3">Insight Summary</button>
+</div>
+</div>
+
+<div id="tab1" class="tab-content active">
+<section class="grid grid-cols-1 md:grid-cols-4 gap-6">
+<div class="glass-panel p-6 rounded-xl flex flex-col gap-1 group hover:shadow-md transition-all">
+<div class="flex justify-between items-start">
+<span class="text-xs font-bold tracking-widest text-on-surface-variant uppercase">Total Population</span>
+<span class="text-xs text-primary font-bold">↑12%</span>
+</div>
+<div class="text-3xl font-extrabold font-headline text-on-surface">1.2M+</div>
+<div class="mt-4 h-1 w-full bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-gradient-to-r from-primary to-primary-dim w-[70%]"></div>
+</div>
+</div>
+<div class="glass-panel p-6 rounded-xl flex flex-col gap-1 group hover:shadow-md transition-all">
+<div class="flex justify-between items-start">
+<span class="text-xs font-bold tracking-widest text-on-surface-variant uppercase">Divergence Score</span>
+<span class="text-xs text-tertiary font-bold tracking-tight">HIGH</span>
+</div>
+<div class="text-3xl font-extrabold font-headline text-on-surface">0.84</div>
+<div class="mt-4 flex gap-1">
+<div class="h-1 flex-1 bg-primary rounded-full"></div>
+<div class="h-1 flex-1 bg-primary rounded-full"></div>
+<div class="h-1 flex-1 bg-primary rounded-full"></div>
+<div class="h-1 flex-1 bg-primary/20 rounded-full"></div>
+</div>
+</div>
+<div class="glass-panel p-6 rounded-xl flex flex-col gap-1 group hover:shadow-md transition-all">
+<div class="flex justify-between items-start">
+<span class="text-xs font-bold tracking-widest text-on-surface-variant uppercase">Segment Count</span>
+<span class="text-xs text-on-surface-variant italic">Optimized</span>
+</div>
+<div class="text-3xl font-extrabold font-headline text-on-surface">5</div>
+<div class="mt-4 flex items-center gap-2">
+<span class="text-[10px] text-on-surface-variant uppercase font-medium">Auto-Clustering active</span>
+</div>
+</div>
+<div class="glass-panel p-6 rounded-xl flex flex-col gap-1 group hover:shadow-md transition-all">
+<div class="flex justify-between items-start">
+<span class="text-xs font-bold tracking-widest text-on-surface-variant uppercase">Confidence</span>
+<span class="material-symbols-outlined text-sm text-primary" data-icon="verified" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<div class="text-3xl font-extrabold font-headline text-on-surface">96.2%</div>
+<div class="mt-4 h-1 w-full bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-gradient-to-r from-tertiary to-primary-dim w-[96%]"></div>
+</div>
+</div>
+</section>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mt-8">
+<div class="lg:col-span-4 flex flex-col gap-6">
+<div class="glass-panel p-8 rounded-2xl flex flex-col gap-6">
+<div class="flex justify-between items-center">
+<h2 class="text-xl font-bold font-headline text-on-surface tracking-tight">Dimension Derivation</h2>
+<span class="material-symbols-outlined text-primary" data-icon="auto_awesome">auto_awesome</span>
+</div>
+<p class="text-on-surface-variant text-sm leading-relaxed">
+                        The AI engine has identified two primary behavioral vectors that explain 84% of market variance. These form the fundamental axes of your structural map.
+                    </p>
+<div class="flex flex-col gap-4">
+<div class="glass-panel p-5 rounded-xl border-l-2 border-primary group">
+<div class="flex justify-between items-start mb-2">
+<span class="text-[10px] font-black uppercase tracking-widest text-primary">Dimension Alpha</span>
+<button class="text-[10px] font-bold text-on-surface-variant hover:text-primary uppercase flex items-center gap-1 transition-colors">
+                                    Edit <span class="material-symbols-outlined text-[12px]" data-icon="edit">edit</span>
+</button>
+</div>
+<div class="text-on-surface font-bold text-lg mb-1">Motivation Index</div>
+<div class="text-xs text-on-surface-variant">Measures the internal drive vs social pressure for lifestyle changes.</div>
+</div>
+<div class="glass-panel p-5 rounded-xl border-l-2 border-tertiary group">
+<div class="flex justify-between items-start mb-2">
+<span class="text-[10px] font-black uppercase tracking-widest text-tertiary">Dimension Beta</span>
+<button class="text-[10px] font-bold text-on-surface-variant hover:text-primary uppercase flex items-center gap-1 transition-colors">
+                                    Edit <span class="material-symbols-outlined text-[12px]" data-icon="edit">edit</span>
+</button>
+</div>
+<div class="text-on-surface font-bold text-lg mb-1">Data Acceptability</div>
+<div class="text-xs text-on-surface-variant">Quantifies the user's willingness to engage with biometric monitoring.</div>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-4 px-4">
+<div class="flex items-center">
+<div class="w-3 h-3 rounded-full bg-primary ring-4 ring-primary/20"></div>
+<div class="w-16 h-[2px] bg-gradient-to-r from-primary to-surface-container"></div>
+</div>
+<div class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Path Analysis In Progress</div>
+</div>
+</div>
+<div class="lg:col-span-8">
+<div class="glass-panel p-8 rounded-2xl relative min-h-[500px] flex flex-col">
+<div class="flex justify-between items-center mb-8">
+<div>
+<h3 class="text-lg font-bold font-headline text-on-surface">Market Landscape Map</h3>
+<p class="text-xs text-on-surface-variant">Axis: Motivation Index (Y) vs Data Acceptability (X)</p>
+</div>
+<div class="flex gap-2">
+<button class="bg-surface-container-high p-2 rounded-lg text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-sm" data-icon="download">download</span>
+</button>
+<button class="bg-surface-container-high p-2 rounded-lg text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-sm" data-icon="fullscreen">fullscreen</span>
+</button>
+</div>
+</div>
+<div class="flex-1 relative border-l-2 border-b-2 border-outline-variant/30 mt-4 ml-8">
+<div class="absolute -left-12 top-1/2 -rotate-90 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant whitespace-nowrap">
+                            Motivation Level
+                        </div>
+<div class="absolute -bottom-10 left-1/2 -translate-x-1/2 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant whitespace-nowrap">
+                            Tech Sophistication
+                        </div>
+<div class="absolute bottom-[20%] left-[15%] w-32 h-32 rounded-full glass-panel border border-primary/20 flex flex-col items-center justify-center text-center p-2 group cursor-pointer hover:border-primary/60 transition-all hover:scale-105 shadow-[0_0_20px_rgba(186,158,255,0.1)]">
+<span class="text-[10px] font-bold uppercase tracking-tighter text-on-surface opacity-80">Casual Users</span>
+<span class="text-2xl font-black text-on-surface">31%</span>
+</div>
+<div class="absolute top-[15%] right-[10%] w-28 h-28 rounded-full bg-primary/40 backdrop-blur-md border border-primary flex flex-col items-center justify-center text-center p-2 group cursor-pointer hover:bg-primary/50 transition-all hover:scale-105 shadow-[0_0_30px_rgba(186,158,255,0.4)]">
+<span class="text-[10px] font-bold uppercase tracking-tighter text-on-primary-container">Data Dieters</span>
+<span class="text-2xl font-black text-on-primary-container">24%</span>
+</div>
+<div class="absolute top-[45%] left-[40%] w-24 h-24 rounded-full bg-tertiary/30 backdrop-blur-md border border-tertiary flex flex-col items-center justify-center text-center p-2 group cursor-pointer transition-all hover:scale-105 shadow-[0_0_20px_rgba(255,151,181,0.2)]">
+<span class="text-[10px] font-bold uppercase tracking-tighter text-on-surface">Postpartum</span>
+<span class="text-xl font-black text-on-surface">18%</span>
+</div>
+<div class="absolute top-[10%] left-[25%] w-20 h-20 rounded-full glass-panel border border-outline-variant/40 flex flex-col items-center justify-center text-center p-2 group cursor-pointer transition-all hover:scale-105">
+<span class="text-[10px] font-bold uppercase tracking-tighter text-on-surface opacity-60">Enthusiasts</span>
+<span class="text-lg font-black text-on-surface">15%</span>
+</div>
+<div class="absolute bottom-[10%] right-[30%] w-16 h-16 rounded-full glass-panel border border-outline-variant/40 flex flex-col items-center justify-center text-center p-2 group cursor-pointer transition-all hover:scale-105">
+<span class="text-[10px] font-bold uppercase tracking-tighter text-on-surface opacity-60">Anxious</span>
+<span class="text-base font-black text-on-surface">12%</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<section class="glass-panel p-10 rounded-2xl flex flex-col md:flex-row items-center gap-10 mt-8">
+<div class="flex-1 flex flex-col gap-4">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-tertiary" data-icon="summarize">summarize</span>
+<h3 class="text-xl font-bold font-headline text-on-surface">Structure Analysis Summary</h3>
+</div>
+<p class="text-on-surface-variant leading-relaxed">
+                    The current clustering shows a significant opportunity in the <span class="text-primary font-semibold">Intersection of High Motivation and Mid-Data Acceptability</span>. Current competitors are over-indexing on technical complexity, leaving the "Casual Enthusiast" segment underserved. This gap represents approximately 22% of untapped market value.
+                </p>
+</div>
+<div class="flex flex-col gap-4 w-full md:w-auto">
+<button class="bg-gradient-to-br from-primary to-primary-dim text-on-primary font-black py-4 px-10 rounded-full shadow-[0_4px_20px_rgba(186,158,255,0.4)] hover:shadow-[0_4px_30px_rgba(186,158,255,0.6)] transition-all flex items-center justify-center gap-2 whitespace-nowrap active:scale-95">
+                    NEXT STEP: DEFINE PERSONAS
+                    <span class="material-symbols-outlined" data-icon="arrow_forward">arrow_forward</span>
+</button>
+<div class="flex items-center justify-center gap-4 text-xs font-medium text-on-surface-variant uppercase tracking-widest">
+<span>Export Data</span>
+<span class="h-1 w-1 bg-outline-variant rounded-full"></span>
+<span>View Cluster Logs</span>
+</div>
+</div>
+</section>
+</div>
+
+<div id="tab2" class="tab-content">  
+<div class="flex flex-wrap gap-2 mb-10">
+<button class="px-4 py-1.5 rounded-full bg-primary text-on-primary text-xs font-bold shadow-lg shadow-primary/20">All Paths</button>
+<button class="px-4 py-1.5 rounded-full bg-surface-container-highest text-on-surface-variant text-xs font-medium hover:text-on-surface transition-colors">Hypothesis Validators</button>
+<button class="px-4 py-1.5 rounded-full bg-surface-container-highest text-on-surface-variant text-xs font-medium hover:text-on-surface transition-colors">Direction Explorers</button>
+<button class="px-4 py-1.5 rounded-full bg-surface-container-highest text-on-surface-variant text-xs font-medium hover:text-on-surface transition-colors">Execution Drivers</button>
+<button class="px-4 py-1.5 rounded-full bg-surface-container-highest text-on-surface-variant text-xs font-medium hover:text-on-surface transition-colors">Data-Driven Deciders</button>
+<button class="px-4 py-1.5 rounded-full bg-surface-container-highest text-on-surface-variant text-xs font-medium hover:text-on-surface transition-colors">Validation Skeptics</button>
+</div>
+
+<section class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8 mb-16">
+  <div class="glass-panel p-6 rounded-xl flex flex-col gap-6 group hover:shadow-md transition-all duration-300">
+    <div class="flex justify-between items-start">
+      <div class="flex gap-4">
+        <div class="w-16 h-16 rounded-xl glass-panel border border-white/40 flex items-center justify-center overflow-hidden">
+          <img alt="Emma Chen Persona Illustration" class="w-full h-full object-cover transition-all" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBJR17WYpejnyOq3pICvm4NE28x8KI5k5wL0K1syYahZOHa-X1Ze0wvAc6Xqlyk20f7VRUHypzFF2RYV3P4FJcfzq7vmhlXy2Mj1LAyc-Rl17O_v2FVn3I5svNXuUpBjiaW8P9WakjSwUS7Bbwek1lHrhKhEE5fBtgthqv5MsBJ4HtZKMW212xodqk-bBp_CAJrKZwKCzHTFm15DA-MtJo89XfqKfdQ7W3ct9CHr6A-pG8FJcJZ4f1I9NSq90sz8pChKNjayQT5udE"/>
+        </div>
+        <div>
+          <h4 class="text-lg font-headline font-bold text-on-surface">Emma</h4>
+          <p class="text-primary text-xs font-medium">Hypothesis Validators</p>
+        </div>
+      </div>
+      <div class="text-right">
+        <div class="text-2xl font-headline font-extrabold text-on-surface">24%</div>
+        <p class="text-[10px] text-on-surface-variant uppercase tracking-tighter">Market Share</p>
+      </div>
+    </div>
+    <div class="space-y-4">
+      <div class="flex flex-wrap gap-2">
+        <span class="px-2 py-1 rounded bg-surface-container-highest text-[10px] text-on-surface-variant">Tech-Early Adopter</span>
+        <span class="px-2 py-1 rounded bg-surface-container-highest text-[10px] text-on-surface-variant">Strategic Risk</span>
+      </div>
+      <div class="p-3 rounded-lg glass-panel">
+        <div class="flex justify-between items-center mb-2">
+          <span class="text-[10px] text-on-surface-variant uppercase tracking-widest">Sentiment Index</span>
+          <span class="text-xs font-bold text-primary">92%</span>
+        </div>
+        <div class="h-1 w-full bg-background rounded-full overflow-hidden">
+          <div class="h-full bg-primary w-[92%]"></div>
+        </div>
+      </div>
+      <div class="space-y-2">
+        <p class="text-[10px] text-on-surface-variant uppercase tracking-widest">Journey Path</p>
+        <div class="flex items-center gap-1">
+          <div class="h-1.5 w-1.5 rounded-full bg-primary"></div>
+          <div class="h-0.5 flex-1 primary-gradient"></div>
+          <div class="h-1.5 w-1.5 rounded-full bg-primary"></div>
+          <div class="h-0.5 flex-1 primary-gradient"></div>
+          <div class="h-1.5 w-1.5 rounded-full bg-primary"></div>
+        </div>
+        <div class="flex justify-between text-[8px] text-on-surface-variant/60">
+          <span>AWARE</span>
+          <span>CONSIDER</span>
+          <span>ADVOC</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="glass-panel p-6 rounded-xl flex flex-col gap-6 group hover:shadow-md transition-all">
+    <div class="flex justify-between items-start">
+      <div class="flex gap-4">
+        <div class="w-16 h-16 rounded-xl glass-panel border border-white/40 flex items-center justify-center overflow-hidden">
+          <img alt="Marcus Thorne Persona Illustration" class="w-full h-full object-cover transition-all" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD-DzemadCHH4Rgbqlw6I_aApbjpXhZjlxmp4fDvcGYFDsfTOqLBQKji3TK-bfYjOEKlL9Jk0nKyNrX0WtWvTYoNHve0fQGkDq9b4MymGrf_J67wJc3V0WS8nqmdj53RRjNAdcsEfIy091vK9YBfgszt8XERPCgoBUu8JcsWBaJpn8USNRPp3sC5XkmmGPJhlBHcOnfzxF3qdjt9dnWhACQsYe4bCj_9nCVaE4xS-vV7fL3XF4LR0byRp7_VCr5artqFUnTT5JO534"/>
+        </div>
+        <div>
+          <h4 class="text-lg font-headline font-bold text-on-surface">Marcus</h4>
+          <p class="text-primary text-xs font-medium">Direction Explorers</p>
+        </div>
+      </div>
+      <div class="text-right">
+        <div class="text-2xl font-headline font-extrabold text-on-surface">12%</div>
+        <p class="text-[10px] text-on-surface-variant uppercase tracking-tighter">Market Share</p>
+      </div>
+    </div>
+    <div class="space-y-4">
+      <div class="flex flex-wrap gap-2">
+        <span class="px-2 py-1 rounded bg-surface-container-highest text-[10px] text-on-surface-variant">Strategic Drift</span>
+        <span class="px-2 py-1 rounded bg-surface-container-highest text-[10px] text-on-surface-variant">High LTV Potential</span>
+      </div>
+      <div class="p-3 rounded-lg glass-panel">
+        <div class="flex justify-between items-center mb-2">
+          <span class="text-[10px] text-on-surface-variant uppercase tracking-widest">Sentiment Index</span>
+          <span class="text-xs font-bold text-tertiary">64%</span>
+        </div>
+        <div class="h-1 w-full bg-background rounded-full overflow-hidden">
+          <div class="h-full bg-tertiary w-[64%]"></div>
+        </div>
+      </div>
+      <div class="space-y-2">
+        <p class="text-[10px] text-on-surface-variant uppercase tracking-widest">Journey Path</p>
+        <div class="flex items-center gap-1">
+          <div class="h-1.5 w-1.5 rounded-full bg-tertiary"></div>
+          <div class="h-0.5 flex-1 bg-surface-container-highest"></div>
+          <div class="h-1.5 w-1.5 rounded-full bg-surface-container-highest"></div>
+          <div class="h-0.5 flex-1 bg-surface-container-highest"></div>
+          <div class="h-1.5 w-1.5 rounded-full bg-surface-container-highest"></div>
+        </div>
+        <div class="flex justify-between text-[8px] text-on-surface-variant/60">
+          <span>AWARE</span>
+          <span>CONSIDER</span>
+          <span>ADVOC</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="glass-panel p-6 rounded-xl flex flex-col gap-6 group hover:shadow-md transition-all">
+    <div class="flex justify-between items-start">
+      <div class="flex gap-4">
+        <div class="w-16 h-16 rounded-xl glass-panel border border-white/40 flex items-center justify-center overflow-hidden">
+          <img alt="Sarah Lin Persona Illustration" class="w-full h-full object-cover transition-all" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAy-l7t0E3eB78R5sy_1UXLKrjT0T0JEKbmfjkMOBAQTFOsIczW3niIB3VbR-XRyUzANp2n7EjGeFRSyketcsR_Oo-CnD5QKnLD4MdD-2c4fz13fDEbqBvzbK9LGKrvsuzOpNU-Ha6KL2GI3ZedAUrhaqzV4pq66YDjvuKy2qLWFFEsZNbcce-BK2kPgn4z4uS_YkQN7ECS4oxEEpl85OvgaUwYLaCcRl_EhhTlW02GM4rAK47n76h-3a17hlD3sadnovmKltcKgSA"/>
+        </div>
+        <div>
+          <h4 class="text-lg font-headline font-bold text-on-surface">Sarah</h4>
+          <p class="text-primary text-xs font-medium">Execution Drivers</p>
+        </div>
+      </div>
+      <div class="text-right">
+        <div class="text-2xl font-headline font-extrabold text-on-surface">15%</div>
+        <p class="text-[10px] text-on-surface-variant uppercase tracking-tighter">Market Share</p>
+      </div>
+    </div>
+    <div class="space-y-4">
+      <div class="flex flex-wrap gap-2">
+        <span class="px-2 py-1 rounded bg-surface-container-highest text-[10px] text-on-surface-variant">Process Focused</span>
+        <span class="px-2 py-1 rounded bg-surface-container-highest text-[10px] text-on-surface-variant">ROI Centric</span>
+      </div>
+      <div class="p-3 rounded-lg glass-panel">
+        <div class="flex justify-between items-center mb-2">
+          <span class="text-[10px] text-on-surface-variant uppercase tracking-widest">Sentiment Index</span>
+          <span class="text-xs font-bold text-primary">88%</span>
+        </div>
+        <div class="h-1 w-full bg-background rounded-full overflow-hidden">
+          <div class="h-full bg-primary w-[88%]"></div>
+        </div>
+      </div>
+      <div class="space-y-2">
+        <p class="text-[10px] text-on-surface-variant uppercase tracking-widest">Journey Path</p>
+        <div class="flex items-center gap-1">
+          <div class="h-1.5 w-1.5 rounded-full bg-primary"></div>
+          <div class="h-0.5 flex-1 primary-gradient"></div>
+          <div class="h-1.5 w-1.5 rounded-full bg-primary"></div>
+          <div class="h-0.5 flex-1 bg-surface-container-highest"></div>
+          <div class="h-1.5 w-1.5 rounded-full bg-surface-container-highest"></div>
+        </div>
+        <div class="flex justify-between text-[8px] text-on-surface-variant/60">
+          <span>AWARE</span>
+          <span>CONSIDER</span>
+          <span>ADVOC</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="glass-panel p-6 rounded-xl flex flex-col gap-6 group hover:shadow-md transition-all">
+    <div class="flex justify-between items-start">
+      <div class="flex gap-4">
+        <div class="w-16 h-16 rounded-xl glass-panel border border-white/40 flex items-center justify-center overflow-hidden">
+          <img alt="David Kim Persona Illustration" class="w-full h-full object-cover transition-all" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBMTuaEjJKug0zVlikOdKTCug_TPyFIHSFtZBMJzRAo69c4DeUc2-ueSXU84tBR8SiXAwgY1sCp8tNIqq_espgHLIp8lBfHGcrMEzHJfqNxT_mCu0S5nWD3D1BPx5lHPPJ6HyZQ-pda7S9Vvp7nDRRNao5O-_sR-7q7A9zcZaahEgNaRrpIaGPLmiLaXP9_NTqe-M0H2DwcPcToRLVjD3U5_q4lL7dQ_ZOHVhRkpfmxCFNt57R67De8l0qtgJHdU7Eqi9pXm9Esflk"/>
+        </div>
+        <div>
+          <h4 class="text-lg font-headline font-bold text-on-surface">David</h4>
+          <p class="text-primary text-xs font-medium">Data-Driven Deciders</p>
+        </div>
+      </div>
+      <div class="text-right">
+        <div class="text-2xl font-headline font-extrabold text-on-surface">31%</div>
+        <p class="text-[10px] text-on-surface-variant uppercase tracking-tighter">Market Share</p>
+      </div>
+    </div>
+    <div class="space-y-4">
+      <div class="flex flex-wrap gap-2">
+        <span class="px-2 py-1 rounded bg-surface-container-highest text-[10px] text-on-surface-variant">Analytical</span>
+        <span class="px-2 py-1 rounded bg-surface-container-highest text-[10px] text-on-surface-variant">High Data Load</span>
+      </div>
+      <div class="p-3 rounded-lg glass-panel">
+        <div class="flex justify-between items-center mb-2">
+          <span class="text-[10px] text-on-surface-variant uppercase tracking-widest">Sentiment Index</span>
+          <span class="text-xs font-bold text-error">42%</span>
+        </div>
+        <div class="h-1 w-full bg-background rounded-full overflow-hidden">
+          <div class="h-full bg-error w-[42%]"></div>
+        </div>
+      </div>
+      <div class="space-y-2">
+        <p class="text-[10px] text-on-surface-variant uppercase tracking-widest">Journey Path</p>
+        <div class="flex items-center gap-1">
+          <div class="h-1.5 w-1.5 rounded-full bg-error"></div>
+          <div class="h-0.5 flex-1 bg-surface-container-highest"></div>
+          <div class="h-1.5 w-1.5 rounded-full bg-surface-container-highest"></div>
+          <div class="h-0.5 flex-1 bg-surface-container-highest"></div>
+          <div class="h-1.5 w-1.5 rounded-full bg-surface-container-highest"></div>
+        </div>
+        <div class="flex justify-between text-[8px] text-on-surface-variant/60">
+          <span>AWARE</span>
+          <span>CONSIDER</span>
+          <span>ADVOC</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="glass-panel p-6 rounded-xl flex flex-col gap-6 group hover:shadow-md transition-all">
+    <div class="flex justify-between items-start">
+      <div class="flex gap-4">
+        <div class="w-16 h-16 rounded-xl glass-panel border border-white/40 flex items-center justify-center overflow-hidden">
+          <img alt="Avery Jones Persona Illustration" class="w-full h-full object-cover transition-all" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD3osZSxT0gjiJUBvVv4LJlnY6SlZ-6rkCh6xRifr-hIbWhJ6KL1IRHX02PDNf9P8ituPyeFmm6nG18CzaNLWC2d-UUNtc7cKD2rQ7i5HmqIm-gr6r0WdIfF9d4gkr_AXF_w6P5RD9RlR8lx5ZfhMcRXaN3nmLsEqaxYzOQ2_U4JQxVD5laYR4LxGpIZ21fZRnt0Qwywx4jn2VOvCZGnIFJtETQ3d6J2STrSZXUV0XDIcrFZJWZYvcKbSfyIhJZv_PwL8jhCD7e45Y"/>
+        </div>
+        <div>
+          <h4 class="text-lg font-headline font-bold text-on-surface">Avery</h4>
+          <p class="text-primary text-xs font-medium">Validation Skeptics</p>
+        </div>
+      </div>
+      <div class="text-right">
+        <div class="text-2xl font-headline font-extrabold text-on-surface">18%</div>
+        <p class="text-[10px] text-on-surface-variant uppercase tracking-tighter">Market Share</p>
+      </div>
+    </div>
+    <div class="space-y-4">
+      <div class="flex flex-wrap gap-2">
+        <span class="px-2 py-1 rounded bg-surface-container-highest text-[10px] text-on-surface-variant">Proof Required</span>
+        <span class="px-2 py-1 rounded bg-surface-container-highest text-[10px] text-on-surface-variant">Slow Adoption</span>
+      </div>
+      <div class="p-3 rounded-lg glass-panel">
+        <div class="flex justify-between items-center mb-2">
+          <span class="text-[10px] text-on-surface-variant uppercase tracking-widest">Sentiment Index</span>
+          <span class="text-xs font-bold text-primary">76%</span>
+        </div>
+        <div class="h-1 w-full bg-background rounded-full overflow-hidden">
+          <div class="h-full bg-primary w-[76%]"></div>
+        </div>
+      </div>
+      <div class="space-y-2">
+        <p class="text-[10px] text-on-surface-variant uppercase tracking-widest">Journey Path</p>
+        <div class="flex items-center gap-1">
+          <div class="h-1.5 w-1.5 rounded-full bg-primary"></div>
+          <div class="h-0.5 flex-1 primary-gradient"></div>
+          <div class="h-1.5 w-1.5 rounded-full bg-primary"></div>
+          <div class="h-0.5 flex-1 bg-surface-container-highest"></div>
+          <div class="h-1.5 w-1.5 rounded-full bg-surface-container-highest"></div>
+        </div>
+        <div class="flex justify-between text-[8px] text-on-surface-variant/60">
+          <span>AWARE</span>
+          <span>CONSIDER</span>
+          <span>ADVOC</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="glass-panel p-6 rounded-xl border border-dashed border-white/40 flex flex-col items-center justify-center gap-4 text-center group cursor-pointer hover:shadow-sm transition-all">
+    <div class="w-12 h-12 rounded-full border border-white/40 flex items-center justify-center text-on-surface-variant group-hover:text-primary group-hover:border-primary transition-all">
+      <span class="material-symbols-outlined">add</span>
+    </div>
+    <div>
+      <h5 class="text-sm font-headline font-bold text-on-surface">Generate Synthetic Persona</h5>
+      <p class="text-[10px] text-on-surface-variant mt-1">Refine your hypothesis with AI clusters</p>
+    </div>
+  </div>
+</section>
+
+<section class="mt-20 pt-16 border-t border-outline-variant/10">
+<header class="mb-12">
+<div class="flex items-center gap-2 text-xs font-medium text-outline mb-4 tracking-widest uppercase">
+<span>Active Selection</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-primary-fixed">DAVID · EXPANDED_DETAIL</span>
+</div>
+<h1 class="text-5xl font-extrabold font-headline tracking-tighter text-gradient mb-2">David · Data-Driven Decider</h1>
+<p class="text-on-surface-variant text-lg font-light tracking-wide">High Motivation + High Data Acceptance, <span class="text-tertiary font-bold">31%</span> of Total Population</p>
+</header>
+<div class="grid grid-cols-12 gap-8">
+<div class="col-span-12 xl:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+<div class="glass-panel p-8 rounded-2xl border border-white/40">
+<div class="flex items-center gap-3 mb-6">
+<span class="material-symbols-outlined text-primary">fingerprint</span>
+<h3 class="font-headline font-bold text-on-surface">Basic Info</h3>
+</div>
+<div class="space-y-4">
+<div class="flex justify-between border-b border-white/20 pb-2">
+<span class="text-on-surface-variant text-sm">Age Group</span>
+<span class="text-on-surface font-medium">25-35 Years</span>
+</div>
+<div class="flex justify-between border-b border-white/20 pb-2">
+<span class="text-on-surface-variant text-sm">Occupation</span>
+<span class="text-on-surface font-medium">IT / Finance / Tech</span>
+</div>
+<div class="flex justify-between border-b border-white/20 pb-2">
+<span class="text-on-surface-variant text-sm">Device Usage</span>
+<span class="text-on-surface font-medium">Apple Ecosystem</span>
+</div>
+<div class="flex justify-between">
+<span class="text-on-surface-variant text-sm">Location</span>
+<span class="text-on-surface font-medium">Tier 1 Cities</span>
+</div>
+</div>
+</div>
+<div class="glass-panel p-8 rounded-2xl border border-white/40">
+<div class="flex items-center gap-3 mb-6">
+<span class="material-symbols-outlined text-tertiary">target</span>
+<h3 class="font-headline font-bold text-on-surface">Core Goals</h3>
+</div>
+<ul class="space-y-4">
+<li class="flex gap-3 text-sm">
+<span class="text-tertiary mt-0.5">•</span>
+<span class="text-on-surface-variant">Digitizing biological feedback for precision control.</span>
+</li>
+<li class="flex gap-3 text-sm">
+<span class="text-tertiary mt-0.5">•</span>
+<span class="text-on-surface-variant">Long-term metabolic health optimization.</span>
+</li>
+<li class="flex gap-3 text-sm">
+<span class="text-tertiary mt-0.5">•</span>
+<span class="text-on-surface-variant">Aesthetic improvement through data-driven exercise.</span>
+</li>
+</ul>
+</div>
+<div class="col-span-full glass-panel p-10 rounded-2xl border border-white/40 relative overflow-hidden">
+<span class="material-symbols-outlined absolute -right-6 -bottom-6 text-[180px] opacity-[0.03] pointer-events-none">format_quote</span>
+<div class="relative z-10">
+<p class="text-2xl font-headline font-semibold italic text-primary leading-relaxed mb-6">
+                                "If it can’t be measured, it doesn't exist. My weight loss is a mathematical equation where I control all the variables."
+                            </p>
+<div class="flex items-center gap-4">
+<div class="h-[1px] w-12 bg-primary/30"></div>
+<span class="text-xs uppercase tracking-[0.2em] text-on-surface-variant font-bold">User Philosophy</span>
+</div>
+</div>
+</div>
+<div class="col-span-full glass-panel p-8 rounded-2xl border border-white/40">
+<div class="flex items-center gap-3 mb-6">
+<span class="material-symbols-outlined text-error">warning</span>
+<h3 class="font-headline font-bold text-on-surface">Pain Points</h3>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div class="glass-panel p-5 rounded-xl border border-error/10">
+<div class="text-error text-[10px] font-black mb-2 tracking-widest uppercase">Data Disconnect</div>
+<p class="text-sm text-on-surface-variant leading-relaxed">Wearable data and food logs are stored in separate silos without correlation.</p>
+</div>
+<div class="glass-panel p-5 rounded-xl border border-error/10">
+<div class="text-error text-[10px] font-black mb-2 tracking-widest uppercase">Black-Box AI</div>
+<p class="text-sm text-on-surface-variant leading-relaxed">Generic AI advice lacking transparency in how calculations were derived.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="col-span-12 xl:col-span-4">
+<div class="glass-panel p-8 rounded-2xl border border-primary/20 h-full flex flex-col active-glow">
+<div class="mb-8">
+<h3 class="font-headline font-extrabold text-2xl text-on-surface mb-2">Strategic Fit</h3>
+<p class="text-on-surface-variant text-sm">AI-Powered Adaptation Prediction</p>
+</div>
+<div class="space-y-8 flex-1">
+<div class="space-y-3">
+<div class="flex justify-between items-center">
+<span class="text-sm font-bold tracking-tight">Acquisition</span>
+<span class="bg-primary/10 text-primary text-[10px] px-2 py-0.5 rounded uppercase font-black">High</span>
+</div>
+<div class="w-full bg-white/50 h-2 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[90%] shadow-[0_0_8px_rgba(186,158,255,0.5)]"></div>
+</div>
+<p class="text-[11px] text-on-surface-variant leading-relaxed">Lured by 'Scientific Weight Loss' keywords and data dashboard previews.</p>
+</div>
+<div class="space-y-3">
+<div class="flex justify-between items-center">
+<span class="text-sm font-bold tracking-tight">Activation</span>
+<span class="bg-primary/10 text-primary text-[10px] px-2 py-0.5 rounded uppercase font-black">High</span>
+</div>
+<div class="w-full bg-white/50 h-2 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[85%] shadow-[0_0_8px_rgba(186,158,255,0.5)]"></div>
+</div>
+<p class="text-[11px] text-on-surface-variant leading-relaxed">Aha-moment reached when first health report connects sleep to cravings.</p>
+</div>
+<div class="space-y-3">
+<div class="flex justify-between items-center">
+<span class="text-sm font-bold tracking-tight">Retention</span>
+<span class="bg-tertiary/10 text-tertiary text-[10px] px-2 py-0.5 rounded uppercase font-black">Moderate</span>
+</div>
+<div class="w-full bg-white/50 h-2 rounded-full overflow-hidden">
+<div class="h-full bg-tertiary w-[60%] shadow-[0_0_8px_rgba(253,129,168,0.3)]"></div>
+</div>
+<p class="text-[11px] text-on-surface-variant leading-relaxed">Drop-off occurs if data logging becomes too manual or friction-heavy.</p>
+</div>
+<div class="space-y-3">
+<div class="flex justify-between items-center">
+<span class="text-sm font-bold tracking-tight">Monetization</span>
+<span class="bg-primary/10 text-primary text-[10px] px-2 py-0.5 rounded uppercase font-black">High</span>
+</div>
+<div class="w-full bg-white/50 h-2 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[80%] shadow-[0_0_8px_rgba(186,158,255,0.5)]"></div>
+</div>
+<p class="text-[11px] text-on-surface-variant leading-relaxed">Willing to pay for advanced analytics and CGM integration.</p>
+</div>
+</div>
+<div class="mt-12 pt-8 border-t border-white/20">
+<div class="flex items-center gap-2 mb-4">
+<span class="material-symbols-outlined text-primary text-xl">verified</span>
+<span class="text-xs font-bold uppercase tracking-[0.2em] text-primary">Recommendation</span>
+</div>
+<p class="text-sm text-on-surface-variant leading-relaxed">
+                                Focus on <span class="text-on-surface font-semibold underline decoration-primary/40 underline-offset-4">API Integrations</span> (Apple Health, Garmin) to reduce friction and maintain long-term retention.
+                            </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+<div id="tab3" class="tab-content">
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+<div class="glass-panel p-8 rounded-2xl">
+<div class="flex items-center gap-3 mb-8">
+<div class="w-1 h-8 bg-primary rounded-full"></div>
+<h2 class="text-2xl font-headline font-bold">User Segmentation Conclusions</h2>
+</div>
+<div class="space-y-6">
+<div class="p-5 glass-panel rounded-xl border-l-4 border-primary/40 hover:border-primary transition-colors">
+<h4 class="text-primary text-sm font-bold mb-2">Primary Segment: Strategic Navigators</h4>
+<p class="text-on-surface-variant text-sm leading-relaxed">Represents 42% of the user base. High focus on long-term outcomes and systemic efficiency. Requires deep data transparency and modular UI.</p>
+</div>
+<div class="p-5 glass-panel rounded-xl border-l-4 border-tertiary/40 hover:border-tertiary transition-colors">
+<h4 class="text-tertiary text-sm font-bold mb-2">Secondary Segment: Rapid Iterators</h4>
+<p class="text-on-surface-variant text-sm leading-relaxed">28% concentration. High-velocity decision makers prioritizing speed over depth. Optimization focus: Hotkey integration and summarized AI insights.</p>
+</div>
+<div class="p-5 glass-panel rounded-xl border-l-4 border-outline/40 hover:border-outline transition-colors">
+<h4 class="text-on-surface-variant text-sm font-bold mb-2">Tertiary Segment: Ethical Observers</h4>
+<p class="text-on-surface-variant text-sm leading-relaxed">15% concentration. Focus on compliance and bias mitigation. Strategic need for detailed audit logs and safety protocol visualizers.</p>
+</div>
+</div>
+</div>
+<div class="glass-panel p-8 rounded-2xl">
+<div class="flex items-center gap-3 mb-8">
+<div class="w-1 h-8 bg-tertiary rounded-full"></div>
+<h2 class="text-2xl font-headline font-bold">Product Optimization Roadmap</h2>
+</div>
+<div class="space-y-4">
+<div class="flex gap-6 items-start p-4 hover:bg-white/30 rounded-lg transition-colors group">
+<div class="text-tertiary font-headline font-extrabold text-2xl opacity-30 group-hover:opacity-100 transition-opacity">01</div>
+<div>
+<h5 class="font-bold text-on-surface mb-1">AI Intuition Layer</h5>
+<p class="text-on-surface-variant text-sm">Deploy predictive navigation based on 'Strategic Navigator' behavioral heatmaps.</p>
+</div>
+</div>
+<div class="flex gap-6 items-start p-4 hover:bg-white/30 rounded-lg transition-colors group">
+<div class="text-tertiary font-headline font-extrabold text-2xl opacity-30 group-hover:opacity-100 transition-opacity">02</div>
+<div>
+<h5 class="font-bold text-on-surface mb-1">Velocity UI Updates</h5>
+<p class="text-on-surface-variant text-sm">Streamline 'Rapid Iterator' dashboard to reduce time-to-insight by 34%.</p>
+</div>
+</div>
+<div class="flex gap-6 items-start p-4 hover:bg-white/30 rounded-lg transition-colors group">
+<div class="text-tertiary font-headline font-extrabold text-2xl opacity-30 group-hover:opacity-100 transition-opacity">03</div>
+<div>
+<h5 class="font-bold text-on-surface mb-1">Human-in-the-Loop Node</h5>
+<p class="text-on-surface-variant text-sm">Integrate manual validation gates for 'Ethical Observers' in Simulation Module 05.</p>
+</div>
+</div>
+<div class="mt-8 pt-8 border-t border-white/20">
+<div class="glass-panel p-4 rounded-lg flex items-center justify-between">
+<span class="text-xs font-bold text-on-surface-variant uppercase tracking-widest">Next Phase Target</span>
+<span class="text-primary font-bold">Q3 Simulation Launch</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="mb-12">
+<div class="glass-panel p-8 rounded-2xl border border-primary/20 relative overflow-hidden">
+<div class="absolute -right-20 -top-20 w-64 h-64 bg-primary/10 rounded-full blur-[100px]"></div>
+<div class="flex flex-col md:flex-row gap-8 items-center">
+<div class="flex-shrink-0">
+<div class="w-20 h-20 rounded-full bg-gradient-to-br from-primary to-primary-dim flex items-center justify-center shadow-lg shadow-primary/20">
+<span class="material-symbols-outlined text-on-primary-fixed text-4xl" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+</div>
+</div>
+<div class="flex-grow">
+<h3 class="text-xl font-headline font-bold text-on-surface mb-2">Intelligence Output</h3>
+<p class="text-on-surface-variant leading-relaxed max-w-3xl">
+                            The persona mapping confirms a significant divergence between technical capability and user mental models. The current trajectory suggests that focusing on <span class="text-primary font-semibold">Strategic Navigators</span> will yield the highest ROI for the upcoming Growth Simulation. Optimization efforts should prioritize data density over aesthetic simplification.
+                        </p>
+</div>
+</div>
+</div>
+</section>
+<section class="flex flex-col md:flex-row justify-center gap-4">
+<button class="px-8 py-4 glass-panel text-primary font-bold rounded-full hover:shadow-md transition-all active:scale-95 border border-primary/20 flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-sm">refresh</span>
+                Recalibrate Path
+            </button>
+<button class="px-8 py-4 glass-panel text-on-surface font-bold rounded-full hover:shadow-md transition-all active:scale-95 border border-white/40 flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-sm">edit</span>
+                Edit Persona Parameters
+            </button>
+<button class="px-10 py-4 bg-gradient-to-br from-primary to-primary-dim text-on-primary-fixed font-bold rounded-full hover:shadow-lg hover:shadow-primary/30 transition-all active:scale-95 flex items-center justify-center gap-2 group">
+                Enter Growth Simulation
+                <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
+</button>
+</section>
+</div>
+
+<button class="fixed bottom-8 right-8 h-14 w-14 rounded-full bg-primary flex items-center justify-center shadow-2xl text-on-primary hover:scale-110 active:scale-95 transition-all">
+      <span class="material-symbols-outlined" data-icon="chat_bubble" style="font-variation-settings: 'FILL' 1;">chat_bubble</span>
+</button>
+</div>
+</main>
+</div>
+
+<!-- Footer -->
+<footer class="w-full text-on-surface-variant pt-20 pb-12 px-8 bg-transparent">
+<div class="max-w-7xl mx-auto">
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-16 gap-8">
+<div class="flex flex-col gap-4">
+<div class="flex items-center gap-2">
+<svg class="w-6 h-6" fill="none" height="24" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+<path d="M4 20C4 20 7 17 8 13C9 9 12 7 15 7C18 7 20 9 20 12C20 15 18 17 15 17C13 17 11.5 16 11.5 16" stroke="#4647d3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+<circle cx="4" cy="20" fill="#4647d3" r="2"></circle>
+<circle cx="15" cy="7" fill="#4647d3" r="2"></circle>
+</svg>
+<span class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-indigo-400">PathPilot</span>
+</div>
+<p class="text-sm font-medium tracking-tight opacity-80 max-w-xs leading-relaxed">Empowering strategic validation with causal AI. Simulation-driven growth for the next generation of builders.</p>
+</div>
+<div class="flex flex-wrap gap-x-10 gap-y-4">
+<a class="text-sm font-semibold hover:text-primary transition-colors duration-300" href="#">Home</a>
+<a class="text-sm font-semibold hover:text-primary transition-colors duration-300" href="#">Workspace</a>
+<a class="text-sm font-semibold hover:text-primary transition-colors duration-300" href="#">Persona</a>
+<a class="text-sm font-semibold hover:text-primary transition-colors duration-300" href="#">Marketing</a>
+<a class="text-sm font-semibold hover:text-primary transition-colors duration-300" href="#">Decision</a>
+</div>
+</div>
+<div class="text-center pt-10 border-t border-outline-variant/10">
+<p class="text-xs font-bold tracking-widest opacity-60 uppercase">© 2026 PathPilot. All rights reserved.</p>
+</div>
+</div>
+</footer>
+
+<script>
+const startBtn = document.getElementById('start-btn');
+const entrySection = document.getElementById('entry-section');
+const workspaceSection = document.getElementById('workspace-section');
+
+startBtn.addEventListener('click', () => {
+  entrySection.classList.remove('active');
+  workspaceSection.classList.add('active');
+  setTimeout(() => {
+    const tabNavigation = document.getElementById('tab-navigation');
+    if (tabNavigation) {
+      tabNavigation.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      workspaceSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, 50);
+});
+
+const tabBtns = document.querySelectorAll('.tab-btn');
+const tabContents = document.querySelectorAll('.tab-content');
+
+tabBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    tabBtns.forEach(b => {
+      b.classList.remove('active', 'text-primary', 'bg-surface-container-high');
+      b.classList.add('text-on-surface-variant', 'bg-surface-container');
+    });
+    tabContents.forEach(c => c.classList.remove('active'));
+
+    const tabId = btn.getAttribute('data-tab');
+    btn.classList.add('active', 'text-primary', 'bg-surface-container-high');
+    btn.classList.remove('text-on-surface-variant', 'bg-surface-container');
+    document.getElementById(tabId).classList.add('active');
+  });
+});
+</script>
+</body>
+</html>

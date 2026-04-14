@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PathPilot | Your Idea Deserves Validation</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-low": "#eef1f3",
+                        "secondary": "#7f448c",
+                        "surface": "#f5f7f9",
+                        "primary": "#4647d3",
+                        "primary-fixed-dim": "#8387ff",
+                        "on-surface-variant": "#595c5e",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container": "#e5e9eb",
+                        "on-primary-fixed": "#000000",
+                        "outline-variant": "#abadaf",
+                        "inverse-on-surface": "#9a9d9f",
+                        "error": "#b41340",
+                        "secondary-fixed": "#f7bfff",
+                        "on-secondary-fixed-variant": "#733981",
+                        "on-background": "#2c2f31",
+                        "tertiary-fixed-dim": "#edac67",
+                        "on-tertiary-container": "#5f3700",
+                        "on-secondary-fixed": "#531a62",
+                        "error-container": "#f74b6d",
+                        "secondary-fixed-dim": "#f0abfc",
+                        "on-secondary-container": "#682f77",
+                        "on-error-container": "#510017",
+                        "on-secondary": "#ffeefd",
+                        "on-tertiary": "#fff0e5",
+                        "on-error": "#ffefef",
+                        "on-primary-container": "#0a0081",
+                        "background": "#f5f7f9",
+                        "surface-container-highest": "#d9dde0",
+                        "secondary-container": "#f7bfff",
+                        "primary-container": "#9396ff",
+                        "outline": "#747779",
+                        "tertiary-fixed": "#fcb973",
+                        "tertiary": "#825013",
+                        "primary-dim": "#3939c7",
+                        "on-tertiary-fixed": "#432500",
+                        "secondary-dim": "#723880",
+                        "surface-dim": "#d0d5d8",
+                        "inverse-surface": "#0b0f10",
+                        "tertiary-container": "#fcb973",
+                        "surface-bright": "#f5f7f9",
+                        "tertiary-dim": "#744506",
+                        "surface-tint": "#4647d3",
+                        "on-tertiary-fixed-variant": "#6c3e00",
+                        "on-primary": "#f4f1ff",
+                        "inverse-primary": "#8083ff",
+                        "on-surface": "#2c2f31",
+                        "primary-fixed": "#9396ff",
+                        "error-dim": "#a70138",
+                        "on-primary-fixed-variant": "#0e009d",
+                        "surface-variant": "#d9dde0",
+                        "surface-container-high": "#dfe3e6"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Plus Jakarta Sans"],
+                        "body": ["Plus Jakarta Sans"],
+                        "label": ["Plus Jakarta Sans"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background: radial-gradient(circle at top left, #f4f1ff 0%, #f5f7f9 40%, #fff0e5 100%); 
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        .mesh-blob {
+            position: fixed;
+            z-index: -1;
+            filter: blur(80px);
+            opacity: 0.4;
+            border-radius: 100%;
+        }
+        .ambient-shadow {
+            box-shadow: 0 20px 60px -10px rgba(44, 47, 49, 0.06);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .step-line::after {
+            content: '';
+            position: absolute;
+            top: 1.25rem;
+            left: 50%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, #4647d3 0%, rgba(70, 71, 211, 0.1) 100%);
+            z-index: -1;
+        }
+        /* 增强交互效果 */
+        button, a {
+            transition: all 0.2s ease;
+        }
+        button:active, a:active {
+            transform: scale(0.98);
+        }
+        .glass-panel, .card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .glass-panel:hover, .card:hover {
+            transform: translateY(-4px);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-on-surface selection:bg-primary/20 relative">
+<!-- Background Blobs -->
+<div class="mesh-blob bg-secondary-container w-[500px] h-[500px] -top-48 -left-48"></div>
+<div class="mesh-blob bg-tertiary-container w-[400px] h-[400px] bottom-0 right-0 opacity-20"></div>
+<!-- Top Navigation -->
+<nav class="fixed top-6 left-1/2 -translate-x-1/2 w-[90%] max-w-5xl rounded-full px-8 py-4 bg-white/70 backdrop-blur-xl z-50 flex justify-between items-center border border-white/20 shadow-[0_20px_50px_rgba(70,71,211,0.1)]">
+<div class="flex items-center gap-2">
+<svg class="w-7 h-7" fill="none" height="24" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+<path d="M4 20C4 20 7 17 8 13C9 9 12 7 15 7C18 7 20 9 20 12C20 15 18 17 15 17C13 17 11.5 16 11.5 16" stroke="#4647d3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+<circle cx="4" cy="20" fill="#4647d3" r="2"></circle>
+<circle cx="15" cy="7" fill="#4647d3" r="2"></circle>
+</svg>
+<span class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-indigo-400">PathPilot</span>
+</div>
+<div class="hidden md:flex items-center gap-8">
+  <a class="nav-link text-slate-500 hover:text-indigo-500 font-semibold transition-all" href="index.html">Home</a>
+  <a class="nav-link text-slate-500 hover:text-indigo-500 font-semibold transition-all" href="workspace.html">Workspace</a>
+  <a class="nav-link text-slate-500 hover:text-indigo-500 font-semibold transition-all" href="persona.html">Persona</a>
+  <a class="nav-link text-slate-500 hover:text-indigo-500 font-semibold transition-all" href="marketing.html">Marketing</a>
+</div>
+<div class="flex items-center gap-5">
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary transition-all text-lg">notifications</span>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary transition-all text-lg">account_circle</span>
+</div>
+</nav>
+<!-- 1. Hero Section -->
+<header class="pt-48 pb-24 px-6 relative overflow-hidden">
+<div class="max-w-5xl mx-auto text-center">
+<span class="inline-block px-4 py-1.5 rounded-full bg-primary/10 text-primary text-[0.7rem] font-bold tracking-[0.15em] uppercase mb-6" style="">The Next Evolution of Strategy</span>
+<h1 class="text-5xl md:text-7xl font-extrabold tracking-tighter leading-[1.1] text-on-surface mb-8 max-w-5xl mx-auto" style="">
+                Your Idea Deserves Validation — <span class="text-primary" style="">Before You Spend Your First Dollar</span></h1>
+<p class="text-lg md:text-xl text-on-surface-variant max-w-2xl mx-auto leading-relaxed mb-12" style="">
+                Stop guessing. Start simulating your business future with a structural engine designed for complex causal modeling</p>
+<div class="flex flex-col sm:flex-row gap-4 justify-center items-center mb-24">
+<button class="bg-gradient-to-br from-primary to-primary-container text-white rounded-full px-10 py-5 text-lg font-bold hover:scale-[1.02] transition-all duration-300 shadow-[0_20px_40px_rgba(70,71,211,0.2)]" style="">
+                    Start Your Simulation
+                </button>
+<button class="bg-white/50 border border-white/60 text-on-surface rounded-full px-10 py-5 text-lg font-bold hover:scale-[1.02] transition-all duration-300 backdrop-blur-md" style="">
+                    View Sample Model
+                </button>
+</div>
+</div>
+<!-- Feature Cards -->
+<div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-10 px-6">
+<div class="group relative bg-white/80 backdrop-blur-xl p-12 rounded-[3.5rem] shadow-[0_30px_70px_-20px_rgba(70,71,211,0.08)] border border-white/40 flex flex-col items-start min-h-[320px] transition-all duration-500 ease-out hover:-translate-y-3 hover:shadow-[0_40px_80px_-15px_rgba(70,71,211,0.12)] overflow-hidden">
+<div class="absolute -top-12 -right-12 w-48 h-48 bg-indigo-100/30 rounded-full blur-3xl group-hover:bg-indigo-200/40 transition-colors duration-500"></div>
+<div class="w-14 h-14 rounded-2xl bg-indigo-50 flex items-center justify-center mb-10 shadow-inner">
+<span class="material-symbols-outlined text-primary text-3xl font-light" style="">hub</span>
+</div>
+<h3 class="text-2xl font-bold mb-5 text-slate-900 tracking-tight" style="">Structural Causal Engine</h3>
+<p class="text-slate-500 text-[15px] leading-relaxed font-medium" style="">
+                    Stop guessing. Start simulating your business future with a structural engine designed for complex causal modeling.
+                </p>
+</div>
+<div class="group relative bg-white/80 backdrop-blur-xl p-12 rounded-[3.5rem] shadow-[0_30px_70px_-20px_rgba(44,47,49,0.05)] border border-white/40 flex flex-col items-start min-h-[320px] transition-all duration-500 ease-out hover:-translate-y-3 hover:shadow-[0_40px_80px_-15px_rgba(0,0,0,0.08)] overflow-hidden md:translate-y-[-1rem]">
+<div class="absolute -top-12 -right-12 w-48 h-48 bg-orange-100/20 rounded-full blur-3xl group-hover:bg-orange-200/30 transition-colors duration-500"></div>
+<div class="w-14 h-14 rounded-2xl bg-orange-50 flex items-center justify-center mb-10 shadow-inner">
+<span class="material-symbols-outlined text-orange-400 text-3xl font-light" style="">query_stats</span>
+</div>
+<h3 class="text-2xl font-bold mb-5 text-slate-900 tracking-tight" style="">Probabilistic Outcomes</h3>
+<p class="text-slate-500 text-[15px] leading-relaxed font-medium" style="">
+                    Stop guessing. Start simulating your business future with a structural engine designed for complex causal modeling.
+                </p>
+</div>
+<div class="group relative bg-white/80 backdrop-blur-xl p-12 rounded-[3.5rem] shadow-[0_30px_70px_-20px_rgba(127,68,140,0.08)] border border-white/40 flex flex-col items-start min-h-[320px] transition-all duration-500 ease-out hover:-translate-y-3 hover:shadow-[0_40px_80px_-15px_rgba(127,68,140,0.12)] overflow-hidden">
+<div class="absolute -top-12 -right-12 w-48 h-48 bg-purple-100/20 rounded-full blur-3xl group-hover:bg-purple-200/30 transition-colors duration-500"></div>
+<div class="w-14 h-14 rounded-2xl bg-purple-50 flex items-center justify-center mb-10 shadow-inner">
+<span class="material-symbols-outlined text-secondary text-3xl font-light" style="">trending_up</span>
+</div>
+<h3 class="text-2xl font-bold mb-5 text-slate-900 tracking-tight" style="">Live Growth Tracking</h3>
+<p class="text-slate-500 text-[15px] leading-relaxed font-medium" style="">
+                    Stop guessing. Start simulating your business future with a structural engine designed for complex causal modeling.
+                </p>
+</div>
+</div>
+</header>
+<!-- 2. Three Pain-Point Scenarios -->
+<section class="py-24 bg-surface-container-low/30 backdrop-blur-sm px-6">
+<div class="max-w-7xl mx-auto">
+<div class="mb-16 text-center max-w-3xl mx-auto">
+<h2 class="text-3xl font-extrabold tracking-tight mb-4" style="">The cost of guessing is too high</h2>
+<p class="text-on-surface-variant font-medium" style="">Don't waste weeks of content creation on the wrong strategy</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<div class="glass-panel p-8 rounded-[2rem] shadow-[0_15px_40px_rgba(0,0,0,0.03)] flex flex-col items-start border border-white/50">
+<div class="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-6">
+<span class="material-symbols-outlined" style="">analytics</span>
+</div>
+<h3 class="text-xl font-bold mb-4" style="">Product with no data</h3>
+<p class="text-on-surface-variant leading-relaxed text-sm" style="">
+                        Interviews need recruitment, research needs budget—you have neither. You're building in the dark.
+                    </p>
+</div>
+<div class="glass-panel p-8 rounded-[2rem] shadow-[0_15px_40px_rgba(0,0,0,0.03)] flex flex-col items-start border border-white/50 md:translate-y-6">
+<div class="w-12 h-12 rounded-full bg-tertiary-container/20 text-tertiary flex items-center justify-center mb-6">
+<span class="material-symbols-outlined" style="">dynamic_feed</span>
+</div>
+<h3 class="text-xl font-bold mb-4" style="">Xiaohongshu with no direction</h3>
+<p class="text-on-surface-variant leading-relaxed text-sm" style="">
+                        Posts get no views, you don't know which content direction to take. You're screaming into a void.
+                    </p>
+</div>
+<div class="glass-panel p-8 rounded-[2rem] shadow-[0_15px_40px_rgba(0,0,0,0.03)] flex flex-col items-start border border-white/50">
+<div class="w-12 h-12 rounded-full bg-error-container/10 text-error flex items-center justify-center mb-6">
+<span class="material-symbols-outlined" style="">warning</span>
+</div>
+<h3 class="text-xl font-bold mb-4" style="">Assumptions without validation</h3>
+<p class="text-on-surface-variant leading-relaxed text-sm" style="">
+                        You 'think' users will pay, you 'think' social media is best—but you don't 'know'. You're burning time.
+                    </p>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. Five Steps to Clarity (Position Swapped) -->
+<section class="py-32 px-6">
+<div class="max-w-6xl mx-auto">
+<h2 class="text-4xl font-extrabold tracking-tighter text-center mb-24" style="">Five steps to clarity</h2>
+<div class="relative">
+<div class="grid grid-cols-1 md:grid-cols-5 gap-x-8 gap-y-16">
+<!-- Step 1 -->
+<div class="flex flex-col items-center text-center relative">
+<div class="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-bold mb-8 shadow-xl relative z-10 step-line md:after:content-[''] md:after:absolute md:after:top-1/2 md:after:left-full md:after:w-[calc(100%-12px)] md:after:h-[2px] md:after:bg-primary/20" style="">1</div>
+<h4 class="font-extrabold text-slate-900 mb-4 px-2" style="">Describe Product</h4>
+<p class="text-[13px] text-on-surface-variant font-medium leading-relaxed px-4" style="">Just a paragraph, no complex data or logs needed.</p>
+</div>
+<!-- Step 2 -->
+<div class="flex flex-col items-center text-center relative">
+<div class="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-bold mb-8 shadow-xl relative z-10 step-line md:after:content-[''] md:after:absolute md:after:top-1/2 md:after:left-full md:after:w-[calc(100%-12px)] md:after:h-[2px] md:after:bg-primary/20" style="">2</div>
+<h4 class="font-extrabold text-slate-900 mb-4 px-2" style="">Generate Users</h4>
+<p class="text-[13px] text-on-surface-variant font-medium leading-relaxed px-4" style="">AI derives 5 real-world personas in your specific market.</p>
+</div>
+<!-- Step 3 -->
+<div class="flex flex-col items-center text-center relative">
+<div class="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-bold mb-8 shadow-xl relative z-10 step-line md:after:content-[''] md:after:absolute md:after:top-1/2 md:after:left-full md:after:w-[calc(100%-12px)] md:after:h-[2px] md:after:bg-primary/20" style="">3</div>
+<h4 class="font-extrabold text-slate-900 mb-4 px-2" style="">Discover Vulnerabilities</h4>
+<p class="text-[13px] text-on-surface-variant font-medium leading-relaxed px-4" style="">Let agents challenge your assumptions and find blind spots.</p>
+</div>
+<!-- Step 4 -->
+<div class="flex flex-col items-center text-center relative">
+<div class="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-bold mb-8 shadow-xl relative z-10 step-line md:after:content-[''] md:after:absolute md:after:top-1/2 md:after:left-full md:after:w-[calc(100%-12px)] md:after:h-[2px] md:after:bg-primary/20" style="">4</div>
+<h4 class="font-extrabold text-slate-900 mb-4 px-2" style="">Content Strategy</h4>
+<p class="text-[13px] text-on-surface-variant font-medium leading-relaxed px-4" style="">Know what to post, for whom, and when it resonates.</p>
+</div>
+<!-- Step 5 -->
+<div class="flex flex-col items-center text-center relative">
+<div class="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-bold mb-8 shadow-xl relative z-10" style="">5</div>
+<h4 class="font-extrabold text-slate-900 mb-4 px-2" style="">Decision Report</h4>
+<p class="text-[13px] text-on-surface-variant font-medium leading-relaxed px-4" style="">What to do tomorrow, how to navigate your first week.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 4. Three Core Design Decisions (Position Swapped and UI Enhanced) -->
+<section class="py-24 px-6 bg-white/30 backdrop-blur-md">
+<div class="max-w-7xl mx-auto">
+<h2 class="text-4xl font-extrabold tracking-tighter mb-20 text-center text-slate-900" style="">Three Core Design Decisions</h2>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<!-- Card 1 -->
+<div class="group relative p-10 rounded-[3rem] border border-white/60 bg-white/40 backdrop-blur-2xl hover:bg-white/60 transition-all duration-700 shadow-[0_10px_40px_-15px_rgba(70,71,211,0.05)] hover:shadow-[0_40px_80px_-20px_rgba(70,71,211,0.15)] flex flex-col">
+<div class="w-14 h-14 rounded-2xl bg-indigo-500/10 text-indigo-600 flex items-center justify-center mb-10 group-hover:scale-110 transition-transform duration-500">
+<span class="material-symbols-outlined text-3xl" style="">psychology_alt</span>
+</div>
+<h3 class="text-2xl font-extrabold mb-4 text-slate-900 tracking-tight" style="">Adversarial Mechanism</h3>
+<p class="text-indigo-600 font-bold text-sm mb-8 leading-relaxed" style="">Why let Personas attack assumptions?</p>
+<div class="mt-auto pt-8 border-t border-slate-200/40">
+<p class="text-[14px] text-slate-500 font-medium leading-relaxed" style="">
+                            By simulating conflict between user types, we identify hidden blind spots in your strategy.<br/>
+                            This stress-tests your product before launch.
+                        </p>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="group relative p-10 rounded-[3rem] border border-white/60 bg-white/40 backdrop-blur-2xl hover:bg-white/60 transition-all duration-700 shadow-[0_10px_40px_-15px_rgba(249,115,22,0.05)] hover:shadow-[0_40px_80px_-20px_rgba(249,115,22,0.15)] flex flex-col">
+<div class="w-14 h-14 rounded-2xl bg-orange-500/10 text-orange-600 flex items-center justify-center mb-10 group-hover:scale-110 transition-transform duration-500">
+<span class="material-symbols-outlined text-3xl" style="">swap_calls</span>
+</div>
+<h3 class="text-2xl font-extrabold mb-4 text-slate-900 tracking-tight" style="">Dual-Path Input</h3>
+<p class="text-orange-600 font-bold text-sm mb-8 leading-relaxed" style="">Why support both AI-generated and real data?</p>
+<div class="mt-auto pt-8 border-t border-slate-200/40">
+<p class="text-[14px] text-slate-500 font-medium leading-relaxed" style="">
+                            Flexibility is key. Start with AI-driven hypotheses for speed, then integrate actual market data.<br/>
+                            Continuous refinement keeps models accurate.
+                        </p>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="group relative p-10 rounded-[3rem] border border-white/60 bg-white/40 backdrop-blur-2xl hover:bg-white/60 transition-all duration-700 shadow-[0_10px_40px_-15px_rgba(127,68,140,0.05)] hover:shadow-[0_40px_80px_-20px_rgba(127,68,140,0.15)] flex flex-col">
+<div class="w-14 h-14 rounded-2xl bg-secondary/10 text-secondary flex items-center justify-center mb-10 group-hover:scale-110 transition-transform duration-500">
+<span class="material-symbols-outlined text-3xl" style="">all_inclusive</span>
+</div>
+<h3 class="text-2xl font-extrabold mb-4 text-slate-900 tracking-tight" style="">Marketing Closed Loop</h3>
+<p class="text-secondary font-bold text-sm mb-8 leading-relaxed" style="">Why embed content strategy into the product flow?</p>
+<div class="mt-auto pt-8 border-t border-slate-200/40">
+<p class="text-[14px] text-slate-500 font-medium leading-relaxed" style="">
+                            Validation is useless without execution. We bridge the gap by turning validated insights into content plans.<br/>
+                            Go from theory to traffic instantly.
+                        </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 5. Case Study (Weight Loss App) -->
+<section class="py-24 px-6 bg-surface-container-low/20 backdrop-blur-sm">
+<div class="max-w-7xl mx-auto">
+<div class="flex flex-col lg:flex-row gap-16 items-center">
+<div class="lg:w-1/2">
+<span class="text-primary font-bold text-xs tracking-widest uppercase block mb-4" style="">Case Study</span>
+<h2 class="text-4xl font-extrabold tracking-tighter mb-8" style="">Revolutionizing a Weight Loss App's Launch</h2>
+<p class="text-lg text-on-surface-variant mb-8 leading-relaxed" style="">
+                        See how "SlimPath" used PathPilot to identify three distinct high-conversion personas and a content engine that generated 1,000 leads before code was even finished.
+                    </p>
+<div class="space-y-4">
+<div class="flex items-start gap-4">
+<span class="material-symbols-outlined text-primary" style="">check_circle</span>
+<span class="font-semibold text-on-surface" style="">Identified 'Postpartum Recovery' as the primary emotional hook.</span>
+</div>
+<div class="flex items-start gap-4">
+<span class="material-symbols-outlined text-primary" style="">check_circle</span>
+<span class="font-semibold text-on-surface" style="">Redefined UX to focus on 'Micro-wins' vs 'Macro-goals'.</span>
+</div>
+<div class="flex items-start gap-4">
+<span class="material-symbols-outlined text-primary" style="">check_circle</span>
+<span class="font-semibold text-on-surface" style="">15 days of content planned with specific keyword triggers.</span>
+</div>
+</div>
+</div>
+<!-- Interactive Visual Simulation -->
+<div class="lg:w-1/2 w-full grid grid-cols-1 sm:grid-cols-2 gap-6 relative">
+<!-- Persona Card -->
+<div class="glass-panel p-6 rounded-[2rem] shadow-xl border border-white/60 transform -rotate-2">
+<div class="flex items-center gap-3 mb-4">
+<div class="w-10 h-10 rounded-full overflow-hidden border-2 border-primary/20">
+<img class="w-full h-full object-cover" data-alt="portrait of a professional woman in her 30s with a soft friendly expression" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD2sKB9IbdRI2BYLS3f8p3Ool-JL8R0moka_8t_X4KiPmbI5n9Rt-pUuzvNU2EHx3Dgtw7SMlpV80e9hXg29UYBPl1eEwOW79TG_hR4ALqfigQk014eOX3HjIkDd-BdWxnf_f0lDJb3x7pwmrzCwZ3eLePqr3UgzP6E9tGTCt_Z233LfnR3oPibDDzPAhvFpMvx_C4MmwCn3PvKesc2i1WYemzJrTpXhskvkyX3MYtH64GIdmHBhCouwmbx6VOfl3nACvZdwu7_3fE" style=""/>
+</div>
+<div>
+<h5 class="text-sm font-bold" style="">Sophie, 32</h5>
+<p class="text-[9px] text-on-surface-variant uppercase tracking-widest font-bold" style="">Busy Professional</p>
+</div>
+</div>
+<p class="text-[11px] italic mb-4 leading-relaxed" style="">"I have money for the app, but no time for the gym. Show me 5-minute hacks."</p>
+<div class="h-2 w-full bg-surface-container rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[85%]"></div>
+</div>
+<p class="text-[10px] mt-2 text-right font-bold text-primary" style="">85% Emotional Match</p>
+</div>
+<!-- Adversarial Agent Card -->
+<div class="glass-panel p-6 rounded-[2rem] shadow-xl border border-white/60 transform rotate-2 bg-error/5">
+<div class="flex items-center gap-2 mb-3">
+<span class="material-symbols-outlined text-error text-lg" style="">smart_toy</span>
+<h5 class="text-sm font-bold" style="">Adversarial Agent</h5>
+</div>
+<p class="text-[10px] font-bold text-error mb-2 uppercase tracking-widest" style="">Challenge #04:</p>
+<p class="text-[11px] leading-relaxed" style="">"Sophie won't use your app if the onboarding takes more than 2 minutes. Your current flow is 5 minutes."</p>
+</div>
+<!-- Content Strategy Report Card -->
+<div class="sm:col-span-2 glass-panel p-6 rounded-[2rem] shadow-xl border border-white/60 translate-y-4">
+<div class="flex justify-between items-center mb-6">
+<h5 class="text-sm font-bold" style="">Xiaohongshu Content Plan</h5>
+<span class="bg-primary-container text-on-primary-container text-[10px] px-3 py-1 rounded-full font-bold" style="">Week 1</span>
+</div>
+<div class="space-y-4">
+<div class="flex items-center gap-4 text-[11px]">
+<span class="text-primary font-bold" style="">Day 01</span>
+<span class="bg-surface-container-low/50 px-3 py-1.5 rounded-full font-medium" style="">Topic: The 'Desk Stretch' Routine</span>
+<span class="text-on-surface-variant font-medium" style="">#<br/>BusyLife #QuickHealth</span>
+</div>
+<div class="flex items-center gap-4 text-[11px] opacity-60">
+<span class="text-primary font-bold" style="">Day 02</span>
+<span class="bg-surface-container-low/50 px-3 py-1.5 rounded-full font-medium" style="">Topic: Postpartum Fuel Hacks</span>
+<span class="text-on-surface-variant font-medium" style="">#NewMomTips</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 6. Final CTA -->
+<section class="py-32 px-6 text-center relative overflow-hidden">
+<div class="mesh-blob bg-primary/10 w-[600px] h-[600px] -top-64 -right-32 opacity-30"></div>
+<div class="mesh-blob bg-secondary-container/20 w-[600px] h-[600px] -bottom-64 -left-32 opacity-30"></div>
+<div class="max-w-4xl mx-auto relative z-10">
+<h2 class="text-4xl md:text-5xl font-extrabold tracking-tighter mb-10 leading-tight" style="">Ready to stop guessing ？</h2>
+<button class="bg-gradient-to-br from-primary to-primary-container text-white rounded-full px-12 py-6 text-xl font-bold hover:scale-[1.05] transition-all duration-300 shadow-[0_30px_60px_rgba(70,71,211,0.25)]" style="">Start Your Simulation </button>
+<p class="mt-8 text-on-surface-variant font-semibold" style="">Free generation for your first product</p>
+</div>
+</section>
+<!-- Footer (Enterprise Level SaaS Style) -->
+<footer class="w-full text-on-surface-variant pt-20 pb-12 px-8 bg-transparent">
+<div class="max-w-7xl mx-auto">
+<!-- Top Layer -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-16 gap-8">
+<div class="flex flex-col gap-4">
+<div class="flex items-center gap-2">
+<svg class="w-6 h-6" fill="none" height="24" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M4 20C4 20 7 17 8 13C9 9 12 7 15 7C18 7 20 9 20 12C20 15 18 17 15 17C13 17 11.5 16 11.5 16" stroke="#4647d3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+<circle cx="4" cy="20" fill="#4647d3" r="2"></circle>
+<circle cx="15" cy="7" fill="#4647d3" r="2"></circle>
+</svg>
+<span class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-indigo-400">PathPilot</span>
+</div>
+<p class="text-sm font-medium tracking-tight opacity-80 max-w-xs leading-relaxed">Empowering strategic validation with causal AI. Simulation-driven growth for the next generation of builders.</p>
+</div>
+<div class="flex flex-wrap gap-x-10 gap-y-4">
+<a class="text-sm font-semibold hover:text-primary transition-colors duration-300" href="index.html">Home</a>
+<a class="text-sm font-semibold hover:text-primary transition-colors duration-300" href="workspace.html">Workspace</a>
+<a class="text-sm font-semibold hover:text-primary transition-colors duration-300" href="persona.html">Persona</a>
+<a class="text-sm font-semibold hover:text-primary transition-colors duration-300" href="marketing.html">Marketing</a>
+</div>
+</div>
+<!-- Middle Layer -->
+<div class="border-t border-outline-variant/20 pt-10 mb-10">
+<div class="flex flex-col gap-4">
+<span class="text-[10px] uppercase tracking-[0.2em] font-bold text-on-surface/40">Technology Stack</span>
+<div class="flex flex-wrap gap-x-3 gap-y-2 text-sm font-medium text-on-surface-variant/80">
+<span>PathPilot Engine</span>
+<span class="text-outline-variant/30">·</span>
+<span>LangGraph</span>
+<span class="text-outline-variant/30">·</span>
+<span>Neo4j</span>
+<span class="text-outline-variant/30">·</span>
+<span>GraphRAG</span>
+<span class="text-outline-variant/30">·</span>
+<span>DeepSeek</span>
+</div>
+</div>
+</div>
+<!-- Bottom Layer -->
+<div class="text-center">
+<p class="text-xs font-bold tracking-widest opacity-60 uppercase">© 2026 PathPilot. All rights reserved.</p>
+</div>
+</div>
+</footer>
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  let links = document.querySelectorAll('.nav-link');
+  let now = window.location.pathname;
+
+  links.forEach(link => {
+    if (now.includes(link.getAttribute('href'))) {
+      link.classList.add('text-indigo-600', 'font-bold');
+    }
+  });
+});
+</script>
+</body>
+</html>
